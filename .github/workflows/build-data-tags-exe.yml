@@ -1,0 +1,40 @@
+name: Build DataTagsCreator Windows EXE
+
+on:
+  push:
+    paths:
+      - 'Documents/tagging/DataTagsCreator.py'
+      - '.github/workflows/build-data-tags-exe.yml'
+  workflow_dispatch:   # also allow manual trigger from GitHub UI
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      - name: Build EXE
+        run: |
+          pyinstaller `
+            --onefile `
+            --windowed `
+            --name DataTagsCreator `
+            --icon NONE `
+            Documents/tagging/DataTagsCreator.py
+
+      - name: Upload EXE as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DataTagsCreator-Windows
+          path: dist/DataTagsCreator.exe
+          retention-days: 30
